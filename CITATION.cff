@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: >-
+  If you use LogicalEcologicalNetworks.jl in research or software, please cite it using
+  the metadata below.
+title: "LogicalEcologicalNetworks.jl: Boolean, multilevel, signed, and ranked ecological networks, discrete and most-permissive dynamics, and continuous ODE realizations"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/ecorecipes/LogicalEcologicalNetworks.jl"
+url: "https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/"
+authors:
+  - family-names: Frost
+    given-names: Simon
+    email: sdwfrost@gmail.com
+abstract: >-
+  A pure-Julia, MIT-licensed, Catlab-free Julia 1.13 package for Boolean, Thomas
+  multilevel, and signed/ranked ecological networks. Provides exact AST and truth-table
+  representations, BoolNet (.bnet) and MathML-complete SBML-qual I/O, synchronous,
+  asynchronous, trap-space, stable-motif, most-permissive (Paulevé et al. 2020),
+  fixed-threshold-consistent (Dague 2026), and DSGRN-style Morse-graph analyses; the full
+  continuous ODE realization family (BooleCube, HillCube, endpoint-normalized HillCube,
+  BoolODE promoter-occupancy equivalence, Glass switching with Gouzé–Sari Filippov
+  diagnostics, Netflux normalized-Hill reaction clauses, Belgacem recursive product-of-
+  logistics, Mendoza–Xenarios SQUAD and fuzzy min/max, multilevel piecewise-multilinear
+  interpolation, signed/ranked sigmoid and generalized Lotka–Volterra ensembles, and
+  Gross–Feudel generalized-model Jacobians); formal correspondence and ecological
+  resilience diagnostics; and seven optional weak-dependency extensions across the
+  ecorecipes ecosystem.
+keywords:
+  - Boolean networks
+  - ecological networks
+  - logical modelling
+  - ordinary differential equations
+  - HillCube
+  - most-permissive semantics
+  - ecological resilience
+  - signed and ranked networks
+  - Julia
