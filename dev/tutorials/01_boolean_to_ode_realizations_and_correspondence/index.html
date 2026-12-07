@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence · LogicalEcologicalNetworks.jl</title><meta name="title" content="Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence · LogicalEcologicalNetworks.jl"/><meta property="og:title" content="Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence · LogicalEcologicalNetworks.jl"/><meta property="twitter:title" content="Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence · LogicalEcologicalNetworks.jl"/><meta name="description" content="Documentation for LogicalEcologicalNetworks.jl."/><meta property="og:description" content="Documentation for LogicalEcologicalNetworks.jl."/><meta property="twitter:description" content="Documentation for LogicalEcologicalNetworks.jl."/><meta property="og:url" content="https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/tutorials/01_boolean_to_ode_realizations_and_correspondence/"/><meta property="twitter:url" content="https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/tutorials/01_boolean_to_ode_realizations_and_correspondence/"/><link rel="canonical" href="https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/tutorials/01_boolean_to_ode_realizations_and_correspondence/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">LogicalEcologicalNetworks.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../guide/">User Guide</a></li><li><span class="tocitem">Tutorials</span><ul><li class="is-active"><a class="tocitem" href>Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence</a><ul class="internal"><li><a class="tocitem" href="#Motivation:-What-Boolean-Rules-Leave-Unspecified"><span>Motivation: What Boolean Rules Leave Unspecified</span></a></li><li><a class="tocitem" href="#Running-Rule-Comparison-and-the-BoolODE-Algebraic-Identity"><span>Running Rule Comparison and the BoolODE Algebraic Identity</span></a></li><li><a class="tocitem" href="#Syntax-Sensitivity-Audit-(Eq.-33)"><span>Syntax Sensitivity Audit (Eq. 33)</span></a></li><li><a class="tocitem" href="#Regional-Fixed-Point-Bijection,-Trap-Spaces,-and-the-NOT-Counterexample"><span>Regional Fixed-Point Bijection, Trap Spaces, and the <code>NOT</code> Counterexample</span></a></li><li><a class="tocitem" href="#Asynchronous-vs-Fixed-Threshold-vs-Most-Permissive-Reachability"><span>Asynchronous vs Fixed-Threshold vs Most-Permissive Reachability</span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li><li><a class="tocitem" href="../02_dryland_restoration_and_pollinator_cascades/">Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience</a></li><li><a class="tocitem" href="../03_cld_signed_ranked_and_multilevel_ensembles/">Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks</a></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/LogicalEcologicalNetworks.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/LogicalEcologicalNetworks.jl/blob/main/docs/src/tutorials/01_boolean_to_ode_realizations_and_correspondence.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Boolean-to-ODE-Realizations,-Syntax-Sensitivity,-and-Mathematical-Correspondence"><a class="docs-heading-anchor" href="#Boolean-to-ODE-Realizations,-Syntax-Sensitivity,-and-Mathematical-Correspondence">Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence</a><a id="Boolean-to-ODE-Realizations,-Syntax-Sensitivity,-and-Mathematical-Correspondence-1"></a><a class="docs-heading-anchor-permalink" href="#Boolean-to-ODE-Realizations,-Syntax-Sensitivity,-and-Mathematical-Correspondence" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#motivation-what-boolean-rules-leave-unspecified">Motivation: What Boolean Rules Leave Unspecified</a></li><li><a href="#running-rule-comparison-and-the-boolode-algebraic-identity">Running Rule Comparison and the BoolODE Algebraic Identity</a></li><li><a href="#syntax-sensitivity-audit-eq-33">Syntax Sensitivity Audit (Eq. 33)</a></li><li><a href="#regional-fixed-point-bijection-trap-spaces-and-the-not-counterexample">Regional Fixed-Point Bijection, Trap Spaces, and the <code>NOT</code> Counterexample</a></li><li><a href="#asynchronous-vs-fixed-threshold-vs-most-permissive-reachability">Asynchronous vs Fixed-Threshold vs Most-Permissive Reachability</a></li><li><a href="#references">References</a></li></ul><h2 id="Motivation:-What-Boolean-Rules-Leave-Unspecified"><a class="docs-heading-anchor" href="#Motivation:-What-Boolean-Rules-Leave-Unspecified">Motivation: What Boolean Rules Leave Unspecified</a><a id="Motivation:-What-Boolean-Rules-Leave-Unspecified-1"></a><a class="docs-heading-anchor-permalink" href="#Motivation:-What-Boolean-Rules-Leave-Unspecified" title="Permalink"></a></h2><p>A Boolean network <span>$B : \{0, 1\}^N \to \{0, 1\}^N$</span> specifies discrete regulatory logic, not unique biochemical or ecological kinetics (Glass and Kauffman 1973; Thomas 1991; Wittmann et al. 2009). Turning a logical rule into a continuous-time ordinary differential equation requires deciding how to extend the function between binary vertices, what response steepness and thresholds to assume, and what relaxation timescales apply.</p><p><code>LogicalEcologicalNetworks.jl</code> provides the complete family of Boolean-to-ODE converters alongside formal correspondence checks so that modellers can audit—rather than assume—what is preserved:</p><ol><li><strong>Canonical truth-table interpolation</strong>: <code>boole_cube</code> (Eq. 15),  ordinary <code>hill_cube(..., normalized = false)</code> (Eq. 17),  endpoint-normalized <code>hill_cube(..., normalized = true)</code> (Eq. 18),  and direct BoolODE promoter occupancy <code>boolode_target</code> (Eqs. 27–28;  Wittmann et al. (2009); Pratapa et al. (2020)).</li><li><strong>Piecewise-affine threshold switching</strong>: <code>glass_switching</code> (Eqs.  6–11) with exact analytical crossing times and Gouzé–Sari (2002)  Filippov singular-interface diagnostics (Glass and Kauffman 1973;  Gouzé and Sari 2002).</li><li><strong>Syntax-level clause and recursive conversions</strong>: <code>netflux_hill</code>  (Eqs. 22–26; Kraeutler et al. (2010)), <code>recursive_logistic</code> (Eqs.  32–34; Belgacem (2026)), topology-driven <code>mendoza_squad</code> (Eq. 13;  Mendoza and Xenarios (2006)), and rule-aware <code>fuzzy_minmax</code> (Eq. 14;  Sánchez-Corrales et al. (2010)).</li><li><strong>Update-semantics hierarchy and qualitative parameter regimes</strong>:  unitary asynchronous, fixed-threshold-consistent  (<code>threshold_consistent_reachable</code>; Dague (2026)), Most-Permissive  (<code>mp_reachable</code>; Paulevé et al. (2020)), and DSGRN-style Morse  graphs (<code>morse_graph</code>; Cummins et al. (2018)).</li></ol><p>Companion tutorials cover <a href="../02_dryland_restoration_and_pollinator_cascades/">Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience</a> and <a href="../03_cld_signed_ranked_and_multilevel_ensembles/">Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks</a>.</p><h2 id="Running-Rule-Comparison-and-the-BoolODE-Algebraic-Identity"><a class="docs-heading-anchor" href="#Running-Rule-Comparison-and-the-BoolODE-Algebraic-Identity">Running Rule Comparison and the BoolODE Algebraic Identity</a><a id="Running-Rule-Comparison-and-the-BoolODE-Algebraic-Identity-1"></a><a class="docs-heading-anchor-permalink" href="#Running-Rule-Comparison-and-the-BoolODE-Algebraic-Identity" title="Permalink"></a></h2><p>Consider the canonical running rule <span>$B_Z = (A \land \neg B) \lor C$</span> (<code>running_rule_network()</code>), in which <span>$A$</span> activates <span>$Z$</span> only when <span>$B$</span> is absent while <span>$C$</span> provides an independent activating route that <span>$B$</span> does <strong>not</strong> veto. We compare all six continuous targets along a graded activation slice and confirm the exact algebraic identity between BoolODE promoter occupancy and the unnormalized HillCube (Eq. 28).</p><pre><code class="language-julia hljs">include(&quot;../_common.jl&quot;)
+using LogicalEcologicalNetworks
+using DynamicalResilience
+using LinearAlgebra
+using Plots
+using Random
+
+bn_run = running_rule_network()
+
+r_bc = boole_cube(bn_run)
+r_uhc = hill_cube(bn_run; n = 3.0, k = 0.5, normalized = false, transform_inputs = true)
+r_nhc = hill_cube(bn_run; n = 3.0, k = 0.5, normalized = true, transform_inputs = true)
+r_nf = netflux_hill(bn_run; n = 1.4, ec50 = 0.5, transform_inputs = true)
+r_rl = recursive_logistic(bn_run; lambda = 10.0, theta = 0.5, input_theta = 0.5)
+r_ms = mendoza_squad(bn_run; h = 10.0, gamma = [1.0])
+r_fz = fuzzy_minmax(bn_run; h = 10.0, gamma = [1.0])
+
+# Verify BoolODE == unnormalized HillCube to machine precision (Eq. 28)
+max_boolode_diff = maximum(
+    abs(
+        evaluate_target(r_uhc, [0.5]; inputs = (; A = a, B = 0.3, C = 0.4))[1] -
+            boolode_target(
+                bn_run, [0.5]; n = 3.0, k = 0.5,
+                inputs = (; A = a, B = 0.3, C = 0.4), transform_inputs = true
+            )[1]
+    )
+    for a in range(0.05, 0.95; length = 25)
+)
+
+# Contrast corner (A=0, B=1, C=1) where true Boolean output is 1, exposing Mendoza OR/veto
+corner = (; A = 0.0, B = 1.0, C = 1.0)
+mid = (; A = 0.5, B = 0.5, C = 0.5)
+convs = [
+    (&quot;BooleCube (Eq. 15)&quot;, r_bc),
+    (&quot;Ordinary HillCube (Eq. 17)&quot;, r_uhc),
+    (&quot;Normalized HillCube (Eq. 18)&quot;, r_nhc),
+    (&quot;Netflux Hill (Eqs. 22-26)&quot;, r_nf),
+    (&quot;Recursive Logistic (Eq. 32)&quot;, r_rl),
+    (&quot;Mendoza-Xenarios (Eq. 13)&quot;, r_ms),
+    (&quot;Fuzzy Min/Max (Eq. 14)&quot;, r_fz),
+]
+
+md_table(
+    [&quot;Realization&quot;, &quot;Target at (0,1,1)&quot;, &quot;Target at (0.5,0.5,0.5)&quot;, &quot;BoolODE Eq. 28 max diff&quot;],
+    [
+        [
+            nm,
+            evaluate_target(r, [0.5]; inputs = corner)[1],
+            evaluate_target(r, [0.5]; inputs = mid)[1],
+            nm == &quot;Ordinary HillCube (Eq. 17)&quot; ? &quot;$(round(max_boolode_diff; sigdigits = 2))&quot; : &quot;—&quot;,
+        ] for (nm, r) in convs
+    ]
+)</code></pre><table><tr><th style="text-align: left">Realization</th><th style="text-align: right">Target at (0,1,1)</th><th style="text-align: right">Target at (0.5,0.5,0.5)</th><th style="text-align: right">BoolODE Eq. 28 max diff</th></tr><tr><td style="text-align: left">BooleCube (Eq. 15)</td><td style="text-align: right">1.0</td><td style="text-align: right">0.625</td><td style="text-align: right">—</td></tr><tr><td style="text-align: left">Ordinary HillCube (Eq. 17)</td><td style="text-align: right">0.889</td><td style="text-align: right">0.625</td><td style="text-align: right">3.3e-16</td></tr><tr><td style="text-align: left">Normalized HillCube (Eq. 18)</td><td style="text-align: right">1.0</td><td style="text-align: right">0.67</td><td style="text-align: right">—</td></tr><tr><td style="text-align: left">Netflux Hill (Eqs. 22-26)</td><td style="text-align: right">1.0</td><td style="text-align: right">0.625</td><td style="text-align: right">—</td></tr><tr><td style="text-align: left">Recursive Logistic (Eq. 32)</td><td style="text-align: right">0.993</td><td style="text-align: right">0.625</td><td style="text-align: right">—</td></tr><tr><td style="text-align: left">Mendoza-Xenarios (Eq. 13)</td><td style="text-align: right">0.0</td><td style="text-align: right">0.07</td><td style="text-align: right">—</td></tr><tr><td style="text-align: left">Fuzzy Min/Max (Eq. 14)</td><td style="text-align: right">1.0</td><td style="text-align: right">0.5</td><td style="text-align: right">—</td></tr></table><p>At binary corner <span>$(A, B, C) = (0, 1, 1)$</span>, the true rule evaluates to <span>$1$</span>, yet <code>MendozaSQUADRealization</code> returns <span>$0$</span> because its topology-driven OR/veto convention (Eq. 12) silently rewrites <span>$(A \land \neg B) \lor C$</span> as <span>$(A \lor C) \land \neg B$</span>. By contrast, <code>FuzzyMinMaxRealization</code> and all full-rule converters respect the supplied rule.</p><h2 id="Syntax-Sensitivity-Audit-(Eq.-33)"><a class="docs-heading-anchor" href="#Syntax-Sensitivity-Audit-(Eq.-33)">Syntax Sensitivity Audit (Eq. 33)</a><a id="Syntax-Sensitivity-Audit-(Eq.-33)-1"></a><a class="docs-heading-anchor-permalink" href="#Syntax-Sensitivity-Audit-(Eq.-33)" title="Permalink"></a></h2><p>Function-level converters depend solely on the canonical truth table, whereas AST-level converters (<code>NetfluxHillRealization</code> and <code>RecursiveLogisticRealization</code>) can diverge on Boolean-equivalent rewrites such as <span>$A \land (B \lor C)$</span> versus <span>$(A \land B) \lor (A \land C)$</span> (Belgacem 2026).</p><pre><code class="language-julia hljs">A, B, C = bvar(:A), bvar(:B), bvar(:C)
+sa = syntax_sensitivity_audit(A &amp; (B | C), (A &amp; B) | (A &amp; C), [:A, :B, :C]; n_points = 100)
+
+md_table(
+    [&quot;Converter Family&quot;, &quot;Syntax-Invariant?&quot;, &quot;Max |ΔF|&quot;, &quot;Mean |ΔF|&quot;],
+    [
+        [sa.families[i], sa.syntax_invariant[i], sa.max_abs_diff[i], sa.mean_abs_diff[i]]
+            for i in eachindex(sa.families)
+    ];
+    digits = 4
+)</code></pre><p>Converter Family \| Syntax-Invariant? \| Max \|ΔF\| \| Mean \|ΔF\| \| \|:–\|–:\|–:\|–:\| \| <code>:boole_cube</code> \| yes \| 0.0 \| 0.0 \| \| <code>:normalized_hill_cube</code> \| yes \| 0.0 \| 0.0 \| \| <code>:netflux_hill</code> \| no \| 0.1892 \| 0.0451 \| \| <code>:recursive_logistic</code> \| no \| 0.2018 \| 0.0309 \|</p><pre><code class="language-julia hljs">grid = collect(range(0.0, 1.0; length = 121))
+p1 = plot(
+    grid, [evaluate_target(r_bc, [0.5]; inputs = (; A = a, B = 0.25, C = 0.25))[1] for a in grid];
+    label = &quot;BooleCube&quot;, xlabel = &quot;Input A (with B = 0.25, C = 0.25)&quot;,
+    ylabel = &quot;Target F_Z&quot;, title = &quot;Running Rule Slices Across Converters&quot;,
+    legend = :bottomright, legendfontsize = 6
+)
+plot!(p1, grid, [evaluate_target(r_nhc, [0.5]; inputs = (; A = a, B = 0.25, C = 0.25))[1] for a in grid]; label = &quot;Norm. HillCube&quot;)
+plot!(p1, grid, [evaluate_target(r_uhc, [0.5]; inputs = (; A = a, B = 0.25, C = 0.25))[1] for a in grid]; label = &quot;Ord. HillCube&quot;, linestyle = :dash)
+plot!(p1, grid, [evaluate_target(r_nf, [0.5]; inputs = (; A = a, B = 0.25, C = 0.25))[1] for a in grid]; label = &quot;Netflux Hill&quot;)
+plot!(p1, grid, [evaluate_target(r_rl, [0.5]; inputs = (; A = a, B = 0.25, C = 0.25))[1] for a in grid]; label = &quot;Rec. Logistic&quot;)
+plot!(p1, grid, [evaluate_target(r_ms, [0.5]; inputs = (; A = a, B = 0.25, C = 0.25))[1] for a in grid]; label = &quot;Mendoza (OR/veto)&quot;, linestyle = :dot)
+
+bn_f = BooleanNetwork([:Y], [:A, :B, :C], [BooleanRule(:Y, A &amp; (B | C))])
+bn_e = BooleanNetwork([:Y], [:A, :B, :C], [BooleanRule(:Y, (A &amp; B) | (A &amp; C))])
+rl_f = recursive_logistic(bn_f; lambda = 8.0, theta = 0.5, input_theta = 0.5)
+rl_e = recursive_logistic(bn_e; lambda = 8.0, theta = 0.5, input_theta = 0.5)
+nf_f = netflux_hill(bn_f; n = 1.4, ec50 = 0.5)
+nf_e = netflux_hill(bn_e; n = 1.4, ec50 = 0.5)
+
+diff_rl = [
+    abs(
+        evaluate_target(rl_f, [0.5]; inputs = (; A = x, B = x, C = x))[1] -
+            evaluate_target(rl_e, [0.5]; inputs = (; A = x, B = x, C = x))[1]
+    ) for x in grid
+]
+diff_nf = [
+    abs(
+        evaluate_target(nf_f, [0.5]; inputs = (; A = x, B = x, C = x))[1] -
+            evaluate_target(nf_e, [0.5]; inputs = (; A = x, B = x, C = x))[1]
+    ) for x in grid
+]
+p2 = plot(
+    grid, diff_rl;
+    label = &quot;Recursive Logistic (λ=8)&quot;, xlabel = &quot;Diagonal input A = B = C&quot;,
+    ylabel = &quot;|F_factored - F_expanded|&quot;, title = &quot;Eq. 33 Syntax Divergence&quot;,
+    ylims = (-0.005, 0.125), legend = :topleft, legendfontsize = 6
+)
+plot!(p2, grid, diff_nf; label = &quot;Netflux Hill (n=1.4)&quot;)
+hline!(p2, [0.0]; label = &quot;BooleCube &amp; HillCube (exact 0)&quot;, linestyle = :dash, color = :black)
+
+png_figure(plot(p1, p2; layout = (1, 2), size = (860, 360)))</code></pre><p><img src="../01_boolean_to_ode_realizations_and_correspondence_files/figure-commonmark/cell-4-output-1.png" alt/></p><h2 id="Regional-Fixed-Point-Bijection,-Trap-Spaces,-and-the-NOT-Counterexample"><a class="docs-heading-anchor" href="#Regional-Fixed-Point-Bijection,-Trap-Spaces,-and-the-NOT-Counterexample">Regional Fixed-Point Bijection, Trap Spaces, and the <code>NOT</code> Counterexample</a><a id="Regional-Fixed-Point-Bijection,-Trap-Spaces,-and-the-NOT-Counterexample-1"></a><a class="docs-heading-anchor-permalink" href="#Regional-Fixed-Point-Bijection,-Trap-Spaces,-and-the-NOT-Counterexample" title="Permalink"></a></h2><p>Exact vertex correspondence (Eq. 19) does not guarantee stability or exclude interior equilibria, while Veliz-Cuba et al.’s (2012) Theorem 3.4 requires the plateau derivative norm <span>$\|DF(y)\|_F$</span> to fall below <span>$\min_i d_i / (\sqrt{N}\|D\|_F)$</span> (Eq. 38) on compact plateau cells <span>$K_q$</span> (Veliz-Cuba et al. 2012; Schwieger et al. 2018). Even when that regional bijection holds, the 1-node <code>NOT</code> counterexample (<code>not_oscillator_network()</code>, Eq. 39) collapses its Boolean two-cycle into a globally attracting interior steady state at the excluded threshold <span>$x^* = 0.5$</span> (or a Filippov sliding equilibrium in the switching limit).</p><pre><code class="language-julia hljs">bn_dry = dryland_vsw_network()
+inp_rain = (; P = false, R = true, A = false)
+
+ns = [2.0, 4.0, 8.0, 12.0, 16.0, 20.0, 24.0]
+vc_results = [
+    veliz_cuba_check(
+        hill_cube(bn_dry; n = nv, k = 0.5, normalized = true);
+        margin = 0.15, inputs = inp_rain
+    ) for nv in ns
+]
+
+# 1-node NOT counterexample: smooth logistic vs Glass Filippov sliding
+bn_not = not_oscillator_network()
+rl_not = recursive_logistic(bn_not; lambda = 8.0, theta = 0.5)
+gl_not = glass_switching(bn_not; low = [0.0], high = [1.0], decay = [1.0], threshold = [0.5])
+prof_not = realization_resilience_profile(rl_not, [0.4], [0.1], (0.0, 5.0))
+traj_rl_not = simulate_realization(rl_not, [0.1], (0.0, 4.0); dt = 0.02)
+traj_gl_not = simulate_realization(gl_not, [0.1], (0.0, 4.0); dt = 0.02)
+
+p3 = plot(
+    ns, [r.max_df_frobenius for r in vc_results];
+    marker = :circle, label = &quot;sup ‖DF‖_F on K_q&quot;,
+    xlabel = &quot;Hill exponent n (margin = 0.15)&quot;, ylabel = &quot;Frobenius norm&quot;,
+    title = &quot;Veliz-Cuba Eq. 38 Contraction Bound&quot;, legend = :topright, legendfontsize = 6
+)
+hline!(p3, [vc_results[1].frobenius_bound]; linestyle = :dash, color = :red, label = &quot;Eq. 38 bound (1/3)&quot;)
+
+p4 = plot(
+    traj_rl_not.t, traj_rl_not[:X];
+    label = &quot;Recursive Logistic (λ=8)&quot;, xlabel = &quot;Time&quot;, ylabel = &quot;State X(t)&quot;,
+    title = &quot;1-Node NOT Counterexample (Eq. 39)&quot;, legend = :bottomright, legendfontsize = 6
+)
+plot!(p4, traj_gl_not.t, traj_gl_not[:X]; label = &quot;Glass Switching + Filippov&quot;, linestyle = :dash)
+hline!(p4, [0.5]; label = &quot;Excluded threshold x* = 0.5&quot;, linestyle = :dot, color = :black)
+
+png_figure(plot(p3, p4; layout = (1, 2), size = (860, 360)))</code></pre><p><img src="../01_boolean_to_ode_realizations_and_correspondence_files/figure-commonmark/cell-5-output-1.png" alt/></p><h2 id="Asynchronous-vs-Fixed-Threshold-vs-Most-Permissive-Reachability"><a class="docs-heading-anchor" href="#Asynchronous-vs-Fixed-Threshold-vs-Most-Permissive-Reachability">Asynchronous vs Fixed-Threshold vs Most-Permissive Reachability</a><a id="Asynchronous-vs-Fixed-Threshold-vs-Most-Permissive-Reachability-1"></a><a class="docs-heading-anchor-permalink" href="#Asynchronous-vs-Fixed-Threshold-vs-Most-Permissive-Reachability" title="Permalink"></a></h2><p>On the three-node threshold-separation network (<code>dague_threshold_network()</code>; Dague (2026); Paulevé et al. (2020)), unitary asynchronous updating, fixed-threshold-consistent multivalued semantics (Eq. 44), and Most-Permissive semantics (Eq. 43) separate strictly from <code>(0, 0, 0)</code>:</p><pre><code class="language-julia hljs">bn_dag = dague_threshold_network()
+stg_dag = state_transition_graph(bn_dag; mode = :async)
+visited = Set{Int}((1,))
+q = [1]
+while !isempty(q)
+    u = popfirst!(q)
+    for v in stg_dag.adjacency[u]
+        if !(v in visited)
+            push!(visited, v)
+            push!(q, v)
+        end
+    end
+end
+async_cnt = length(visited)
+thresh_dag = threshold_consistent_reachable(bn_dag, [false, false, false])
+mp_dag = mp_reachable(bn_dag, [false, false, false])
+mg_dry = morse_graph(bn_dry; inputs = inp_rain)
+
+md_table(
+    [&quot;Semantics&quot;, &quot;Reachable Boolean States from (0,0,0)&quot;, &quot;Inclusion&quot;],
+    [
+        [&quot;Unitary Asynchronous (Thomas Eq. 5)&quot;, async_cnt, &quot;Base&quot;],
+        [&quot;Fixed-Threshold Consistent (Dague Eq. 44)&quot;, length(thresh_dag.reachable), &quot;Strictly contains async&quot;],
+        [&quot;Most-Permissive (Paulevé Eq. 43)&quot;, length(mp_dag), &quot;Strictly contains fixed-threshold&quot;],
+    ]
+)</code></pre><table><tr><th style="text-align: left">Semantics</th><th style="text-align: right">Reachable Boolean States from (0,0,0)</th><th style="text-align: right">Inclusion</th></tr><tr><td style="text-align: left">Unitary Asynchronous (Thomas Eq. 5)</td><td style="text-align: right">3</td><td style="text-align: right">Base</td></tr><tr><td style="text-align: left">Fixed-Threshold Consistent (Dague Eq. 44)</td><td style="text-align: right">5</td><td style="text-align: right">Strictly contains async</td></tr><tr><td style="text-align: left">Most-Permissive (Paulevé Eq. 43)</td><td style="text-align: right">8</td><td style="text-align: right">Strictly contains fixed-threshold</td></tr></table><p>The DSGRN Morse graph of the dryland network under rainfall (<code>R = true</code>) likewise identifies both regular fixed-point components (<code>length(mg_dry.nodes) == 2</code>, both annotated <code>:FP</code>), whereas the <code>NOT</code> oscillator produces a single singular attracting-wall component <code>:XC</code>.</p><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>Belgacem, Ismail. 2026. “Logistic Gene Regulatory Networks: A Modeling Framework Beyond Hill Functions.” <em>Mathematical Biosciences</em> 401 (November): 109803. <a href="https://doi.org/10.1016/j.mbs.2026.109803">https://doi.org/10.1016/j.mbs.2026.109803</a>.</li></ul><ul><li>Cummins, Bree, Tomáš Gedeon, Shaun Harker, and Konstantin Mischaikow. 2018. “DSGRN: Examining the Dynamics of Families of Logical Models.” <em>Frontiers in Physiology</em> 9: 549. <a href="https://doi.org/10.3389/fphys.2018.00549">https://doi.org/10.3389/fphys.2018.00549</a>.</li></ul><ul><li>Dague, Philippe. 2026. “A Semantics for Boolean Networks Consistent with Regulatory Threshold Constraints.” <em>Journal of Theoretical Biology</em> 624: 112377. <a href="https://doi.org/10.1016/j.jtbi.2026.112377">https://doi.org/10.1016/j.jtbi.2026.112377</a>.</li></ul><ul><li>Glass, Leon, and Stuart A. Kauffman. 1973. “The Logical Analysis of Continuous, Non-Linear Biochemical Control Networks.” <em>Journal of Theoretical Biology</em> 39 (1): 103–29. <a href="https://doi.org/10.1016/0022-5193(73)90208-7">https://doi.org/10.1016/0022-5193(73)90208-7</a>.</li></ul><ul><li>Gouzé, Jean-Luc, and Tewfik Sari. 2002. “A Class of Piecewise Linear Differential Equations Arising in Biological Models.” <em>Dynamical Systems</em> 17 (4): 299–316. <a href="https://doi.org/10.1080/1468936021000041681">https://doi.org/10.1080/1468936021000041681</a>.</li></ul><ul><li>Kraeutler, Matthew J., Anthony R. Soltis, and Jeffrey J. Saucerman. 2010. “Modeling Cardiac β-Adrenergic Signaling with Normalized-Hill Differential Equations: Comparison with a Biochemical Model.” <em>BMC Systems Biology</em> 4: 157. <a href="https://doi.org/10.1186/1752-0509-4-157">https://doi.org/10.1186/1752-0509-4-157</a>.</li></ul><ul><li>Mendoza, Luis, and Ioannis Xenarios. 2006. “A Method for the Generation of Standardized Qualitative Dynamical Systems of Regulatory Networks.” <em>Theoretical Biology and Medical Modelling</em> 3 (1): 13. <a href="https://doi.org/10.1186/1742-4682-3-13">https://doi.org/10.1186/1742-4682-3-13</a>.</li></ul><ul><li>Paulevé, Loïc, Juri Kolčák, Thomas Chatain, and Stefan Haar. 2020. “Reconciling Qualitative, Abstract, and Scalable Modeling of Biological Networks.” <em>Nature Communications</em> 11 (1): 4256. <a href="https://doi.org/10.1038/s41467-020-18112-5">https://doi.org/10.1038/s41467-020-18112-5</a>.</li></ul><ul><li>Pratapa, Aditya, Amogh P. Jalihal, Jeffrey N. Law, Aditya Bharadwaj, and T. M. Murali. 2020. “Benchmarking Algorithms for Gene Regulatory Network Inference from Single-Cell Transcriptomic Data.” <em>Nature Methods</em> 17 (2): 147–54. <a href="https://doi.org/10.1038/s41592-019-0690-6">https://doi.org/10.1038/s41592-019-0690-6</a>.</li></ul><ul><li>Sánchez-Corrales, Yara-Elena, Elena R. Álvarez-Buylla, and Luis Mendoza. 2010. “The Arabidopsis thaliana Flower Organ Specification Gene Regulatory Network Determines a Robust Differentiation Process.” <em>Journal of Theoretical Biology</em> 264 (3): 971–83. <a href="https://doi.org/10.1016/j.jtbi.2010.03.006">https://doi.org/10.1016/j.jtbi.2010.03.006</a>.</li></ul><ul><li>Schwieger, Robert, Heike Siebert, and Susanna Röblitz. 2018. “Correspondence of Trap Spaces in Different Models of Bioregulatory Networks.” <em>SIAM Journal on Applied Dynamical Systems</em> 17 (2): 1742–65. <a href="https://doi.org/10.1137/17M1155302">https://doi.org/10.1137/17M1155302</a>.</li></ul><ul><li>Thomas, René. 1991. “Regulatory Networks Seen as Asynchronous Automata: A Logical Description.” <em>Journal of Theoretical Biology</em> 153 (1): 1–23. <a href="https://doi.org/10.1016/S0022-5193(05)80350-9">https://doi.org/10.1016/S0022-5193(05)80350-9</a>.</li></ul><ul><li>Veliz-Cuba, Alan, Joseph Arthur, Laura Hochstetler, Victoria Klomps, and Erikka Korpi. 2012. “On the Relationship of Steady States of Continuous and Discrete Models Arising from Biology.” <em>Bulletin of Mathematical Biology</em> 74 (12): 2779–92. <a href="https://doi.org/10.1007/s11538-012-9778-1">https://doi.org/10.1007/s11538-012-9778-1</a>.</li></ul><ul><li>Wittmann, Dominik M., Jan Krumsiek, Julio Saez-Rodriguez, Douglas A. Lauffenburger, Steffen Klamt, and Fabian J. Theis. 2009. “Transforming Boolean Models to Continuous Models: Methodology and Application to T-Cell Receptor Signaling.” <em>BMC Systems Biology</em> 3: 98. <a href="https://doi.org/10.1186/1752-0509-3-98">https://doi.org/10.1186/1752-0509-3-98</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../../guide/">« User Guide</a><a class="docs-footer-nextpage" href="../02_dryland_restoration_and_pollinator_cascades/">Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 7 December 2026 14:19">Monday 7 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

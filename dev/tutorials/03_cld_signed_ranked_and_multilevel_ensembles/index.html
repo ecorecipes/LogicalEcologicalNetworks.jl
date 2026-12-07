@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks · LogicalEcologicalNetworks.jl</title><meta name="title" content="Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks · LogicalEcologicalNetworks.jl"/><meta property="og:title" content="Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks · LogicalEcologicalNetworks.jl"/><meta property="twitter:title" content="Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks · LogicalEcologicalNetworks.jl"/><meta name="description" content="Documentation for LogicalEcologicalNetworks.jl."/><meta property="og:description" content="Documentation for LogicalEcologicalNetworks.jl."/><meta property="twitter:description" content="Documentation for LogicalEcologicalNetworks.jl."/><meta property="og:url" content="https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/tutorials/03_cld_signed_ranked_and_multilevel_ensembles/"/><meta property="twitter:url" content="https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/tutorials/03_cld_signed_ranked_and_multilevel_ensembles/"/><link rel="canonical" href="https://ecorecipes.github.io/LogicalEcologicalNetworks.jl/tutorials/03_cld_signed_ranked_and_multilevel_ensembles/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">LogicalEcologicalNetworks.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../guide/">User Guide</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_boolean_to_ode_realizations_and_correspondence/">Boolean-to-ODE Realizations, Syntax Sensitivity, and Mathematical Correspondence</a></li><li><a class="tocitem" href="../02_dryland_restoration_and_pollinator_cascades/">Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience</a></li><li class="is-active"><a class="tocitem" href>Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks</a><ul class="internal"><li><a class="tocitem" href="#From-Signed-Graphs-and-Ordinal-Ranks-to-Ensembles-of-ODEs"><span>From Signed Graphs and Ordinal Ranks to Ensembles of ODEs</span></a></li><li><a class="tocitem" href="#Forgetful-Projection-and-Inverse-Boolean-Enumeration"><span>Forgetful Projection and Inverse Boolean Enumeration</span></a></li><li><a class="tocitem" href="#Expert-Elicitation,-Ranked-Ensembles,-and-Absorbing-Extinction-Boundaries"><span>Expert Elicitation, Ranked Ensembles, and Absorbing Extinction Boundaries</span></a></li><li><a class="tocitem" href="#Discrete-FCM-vs-Continuous-Relaxation-Stability"><span>Discrete FCM vs Continuous Relaxation Stability</span></a></li><li><a class="tocitem" href="#References"><span>References</span></a></li></ul></li></ul></li><li><a class="tocitem" href="../../api/">API Reference</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/LogicalEcologicalNetworks.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/LogicalEcologicalNetworks.jl/blob/main/docs/src/tutorials/03_cld_signed_ranked_and_multilevel_ensembles.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Causal-Loop-Diagrams,-Signed-and-Ranked-Ensembles,-and-Multilevel-Ecological-Networks"><a class="docs-heading-anchor" href="#Causal-Loop-Diagrams,-Signed-and-Ranked-Ensembles,-and-Multilevel-Ecological-Networks">Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks</a><a id="Causal-Loop-Diagrams,-Signed-and-Ranked-Ensembles,-and-Multilevel-Ecological-Networks-1"></a><a class="docs-heading-anchor-permalink" href="#Causal-Loop-Diagrams,-Signed-and-Ranked-Ensembles,-and-Multilevel-Ecological-Networks" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#from-signed-graphs-and-ordinal-ranks-to-ensembles-of-odes">From Signed Graphs and Ordinal Ranks to Ensembles of ODEs</a></li><li><a href="#forgetful-projection-and-inverse-boolean-enumeration">Forgetful Projection and Inverse Boolean Enumeration</a></li><li><a href="#expert-elicitation-ranked-ensembles-and-absorbing-extinction-boundaries">Expert Elicitation, Ranked Ensembles, and Absorbing Extinction Boundaries</a></li><li><a href="#discrete-fcm-vs-continuous-relaxation-stability">Discrete FCM vs Continuous Relaxation Stability</a></li><li><a href="#references">References</a></li></ul><h2 id="From-Signed-Graphs-and-Ordinal-Ranks-to-Ensembles-of-ODEs"><a class="docs-heading-anchor" href="#From-Signed-Graphs-and-Ordinal-Ranks-to-Ensembles-of-ODEs">From Signed Graphs and Ordinal Ranks to Ensembles of ODEs</a><a id="From-Signed-Graphs-and-Ordinal-Ranks-to-Ensembles-of-ODEs-1"></a><a class="docs-heading-anchor-permalink" href="#From-Signed-Graphs-and-Ordinal-Ranks-to-Ensembles-of-ODEs" title="Permalink"></a></h2><p>A signed interaction graph specifies direct influence directions <span>$s_{ij} = \operatorname{sgn}(\partial f_i / \partial x_j)$</span>, not a unique gate or kinetic rate law (Levins 1974; Özesmi and Özesmi 2004). Ordinal edge-strength rankings such as <span>$-3, \ldots, +3$</span> likewise impose strict partial-order inequalities <span>$0 &lt; a_e &lt; a_f$</span> whenever <span>$0 &lt; |r_e| &lt; |r_f|$</span> (Eq. 57) rather than cardinal multipliers, and unknown links must remain explicitly indeterminate rather than silently zeroed.</p><p>This tutorial demonstrates the complete pipeline bridging <code>LogicalEcologicalNetworks.jl</code>, <code>CausalLoopDiagrams.jl</code>, and <code>ExpertElicitation.jl</code>:</p><ol><li>Forgetful projection from Boolean networks into  <code>CausalLoopDiagrams</code>’s six-element <code>Polarity</code> rig  (<code>to_causal_loop_diagram</code>) and inverse enumeration of compatible  Boolean networks (<code>compatible_boolean_networks</code>).</li><li>Structured expert elicitation (<code>ExpertElicitation.IDEAEstimate</code>)  mapped into a <code>SignedRankedNetwork</code>  (<code>ranked_network_from_elicitation</code>) and <code>RankedCausalLoopDiagram</code>,  then sampled uniformly over the order polytope into  additive-sigmoid, generalized Lotka–Volterra (Eq. 59), and  Gross–Feudel generalized-model ensembles (Gross and Feudel 2006).</li><li>Exact local stability divergence between discrete-time Fuzzy  Cognitive Maps <span>$x^{k+1} = T(x^k)$</span> and continuous relaxation ODEs  <span>$\tau \dot x = T(x) - x$</span> (Knight et al. 2014).</li><li>Thomas (1991) multilevel ecological networks interpolated via  piecewise-multilinear tensor products (Eq. 58) versus switching  domains (Thomas 1991).</li></ol><h2 id="Forgetful-Projection-and-Inverse-Boolean-Enumeration"><a class="docs-heading-anchor" href="#Forgetful-Projection-and-Inverse-Boolean-Enumeration">Forgetful Projection and Inverse Boolean Enumeration</a><a id="Forgetful-Projection-and-Inverse-Boolean-Enumeration-1"></a><a class="docs-heading-anchor-permalink" href="#Forgetful-Projection-and-Inverse-Boolean-Enumeration" title="Permalink"></a></h2><p>Projecting a Boolean network onto a <code>CausalLoopDiagram</code> forgets gate structure: two positive activators map identically whether combined by <code>AND</code> or <code>OR</code>, while non-unate gates such as <code>XOR</code> map to <code>INDETERMINATE</code>. Conversely, <code>compatible_boolean_networks</code> recovers the family of Boolean rules compatible with a diagram’s polarities.</p><pre><code class="language-julia hljs">include(&quot;../_common.jl&quot;)
+using CausalLoopDiagrams
+using ExpertElicitation
+using LinearAlgebra
+using LogicalEcologicalNetworks
+using Plots
+using Random
+using Statistics
+
+bn_dry = dryland_vsw_network()
+cld_dry = to_causal_loop_diagram(bn_dry; include_inputs = false)
+
+cld_pos = causal_loop_diagram([
+    link(:A, :Y, POSITIVE),
+    link(:B, :Y, POSITIVE),
+])
+cld_ind = causal_loop_diagram([
+    link(:A, :Y, INDETERMINATE),
+    link(:B, :Y, INDETERMINATE),
+])
+bns_pos = compatible_boolean_networks(cld_pos; max_networks = 32)
+bns_ind = compatible_boolean_networks(cld_ind; max_networks = 32)
+n_nonunate_pos = count(
+    bn -&gt; is_unate(bn.rules[findfirst(==(:Y), bn.variables)], :A) === :indeterminate,
+    bns_pos
+)
+n_nonunate_ind = count(
+    bn -&gt; is_unate(bn.rules[findfirst(==(:Y), bn.variables)], :A) === :indeterminate,
+    bns_ind
+)
+
+md_table(
+    [&quot;Diagram Topology&quot;, &quot;Compatible Boolean Networks&quot;, &quot;Non-Unate (e.g. XOR) Rules&quot;],
+    [
+        [&quot;Two POSITIVE links (A+, B+ -&gt; Y)&quot;, length(bns_pos), n_nonunate_pos],
+        [&quot;Two INDETERMINATE links (A?, B? -&gt; Y)&quot;, length(bns_ind), n_nonunate_ind],
+    ]
+)</code></pre><table><tr><th style="text-align: left">Diagram Topology</th><th style="text-align: right">Compatible Boolean Networks</th><th style="text-align: right">Non-Unate (e.g. XOR) Rules</th></tr><tr><td style="text-align: left">Two POSITIVE links (A+, B+ -\&gt; Y)</td><td style="text-align: right">8</td><td style="text-align: right">0</td></tr><tr><td style="text-align: left">Two INDETERMINATE links (A?, B? -\&gt; Y)</td><td style="text-align: right">32</td><td style="text-align: right">4</td></tr></table><h2 id="Expert-Elicitation,-Ranked-Ensembles,-and-Absorbing-Extinction-Boundaries"><a class="docs-heading-anchor" href="#Expert-Elicitation,-Ranked-Ensembles,-and-Absorbing-Extinction-Boundaries">Expert Elicitation, Ranked Ensembles, and Absorbing Extinction Boundaries</a><a id="Expert-Elicitation,-Ranked-Ensembles,-and-Absorbing-Extinction-Boundaries-1"></a><a class="docs-heading-anchor-permalink" href="#Expert-Elicitation,-Ranked-Ensembles,-and-Absorbing-Extinction-Boundaries" title="Permalink"></a></h2><p>We elicit five directed ecological interactions using Hemming et al.’s (2018) four-step IDEA protocol (Hemming et al. 2018): strong positive water-to-vegetation, weak positive soil-to-vegetation, moderate negative grazing-to-vegetation, moderate positive vegetation-to-soil, and an uncertain fire-to-soil interval straddling zero. <code>ranked_network_from_elicitation</code> keeps the zero-straddling link explicitly <code>indeterminate</code>.</p><pre><code class="language-julia hljs">edges = [:Water =&gt; :Veg, :Soil =&gt; :Veg, :Grazing =&gt; :Veg, :Veg =&gt; :Soil, :Fire =&gt; :Soil]
+judgements = [
+    IDEAEstimate(0.60, 0.95, 0.80, 0.80; variable = :w_wv),
+    IDEAEstimate(0.10, 0.35, 0.22, 0.80; variable = :w_sv),
+    IDEAEstimate(-0.65, -0.30, -0.48, 0.80; variable = :w_gv),
+    IDEAEstimate(0.35, 0.70, 0.55, 0.80; variable = :w_vs),
+    IDEAEstimate(-0.45, 0.40, -0.05, 0.80; variable = :w_fs),
+]
+
+srn = ranked_network_from_elicitation(
+    edges, judgements; max_rank = 3, scope = :target, zero_tol = 0.05, name = &quot;Dryland Ranked&quot;
+)
+
+# Also build matching RankedCausalLoopDiagram and realize all three ODE families
+rcld = ranked_causal_loop_diagram([
+    ranked_link(:Water =&gt; :Veg, 3),
+    ranked_link(:Soil =&gt; :Veg, 1),
+    ranked_link(:Grazing =&gt; :Veg, -2),
+    ranked_link(:Veg =&gt; :Soil, 2),
+    ranked_link(:Fire =&gt; :Soil, nothing),
+])
+
+ens_sig = realize_ode_ensemble(rcld; family = :sigmoid_additive, n_samples = 40, rng = Xoshiro(11))
+ens_glv = realize_ode_ensemble(rcld; family = :glv, n_samples = 40, rng = Xoshiro(11))
+ens_gm = realize_ode_ensemble(rcld; family = :generalized_model, n_samples = 200, rng = Xoshiro(11))
+
+# Demonstrate absorbing zero boundary in Lotka-Volterra (I = 0) vs target regeneration in sigmoid
+traj_sig_zero = simulate_realization(ens_sig[1], [0.8, 0.0, 0.6, 0.2, 0.3], (0.0, 12.0); dt = 0.05)
+traj_glv_zero = simulate_realization(ens_glv[1], [0.8, 0.0, 0.6, 0.2, 0.3], (0.0, 12.0); dt = 0.05)
+
+md_table(
+    [&quot;Ensemble / Diagnostic&quot;, &quot;Result&quot;],
+    [
+        [&quot;Order-polytope constraints preserved across all draws&quot;, all(W -&gt; verify_rank_order(rcld, W), ens_sig.weight_matrices)],
+        [&quot;Sigmoid Veg(T) from Veg(0) = 0 (target regeneration)&quot;, traj_sig_zero[:Veg][end]],
+        [&quot;gLV Veg(T) from Veg(0) = 0, I = 0 (absorbing extinction)&quot;, traj_glv_zero[:Veg][end]],
+        [&quot;Generalized-model locally stable fraction&quot;, ens_gm.stable_fraction],
+        [&quot;Generalized-model reactive fraction (ν_0 &gt; 0)&quot;, ens_gm.reactive_fraction],
+    ]
+)</code></pre><table><tr><th style="text-align: left">Ensemble / Diagnostic</th><th style="text-align: right">Result</th></tr><tr><td style="text-align: left">Order-polytope constraints preserved across all draws</td><td style="text-align: right">yes</td></tr><tr><td style="text-align: left">Sigmoid Veg(T) from Veg(0) = 0 (target regeneration)</td><td style="text-align: right">0.591</td></tr><tr><td style="text-align: left">gLV Veg(T) from Veg(0) = 0, I = 0 (absorbing extinction)</td><td style="text-align: right">0.0</td></tr><tr><td style="text-align: left">Generalized-model locally stable fraction</td><td style="text-align: right">0.99</td></tr><tr><td style="text-align: left">Generalized-model reactive fraction (ν_0 \&gt; 0)</td><td style="text-align: right">0.375</td></tr></table><pre><code class="language-julia hljs">p1 = plot(;
+    xlabel = &quot;Time&quot;, ylabel = &quot;Vegetation state&quot;,
+    title = &quot;Ranked Sigmoid Ensemble vs gLV Absorbing Zero&quot;,
+    legend = :bottomright, legendfontsize = 6
+)
+for k in 1:15
+    tr = simulate_realization(ens_sig[k], [0.8, 0.25, 0.6, 0.2, 0.3], (0.0, 12.0); dt = 0.1)
+    plot!(p1, tr.t, tr[:Veg]; color = :steelblue, alpha = 0.28, label = k == 1 ? &quot;Sigmoid ensemble (Veg₀=0.25)&quot; : &quot;&quot;)
+end
+plot!(p1, traj_sig_zero.t, traj_sig_zero[:Veg]; color = :darkorange, linewidth = 2, linestyle = :dash, label = &quot;Sigmoid from Veg₀=0&quot;)
+plot!(p1, traj_glv_zero.t, traj_glv_zero[:Veg]; color = :crimson, linewidth = 2, label = &quot;gLV from Veg₀=0 (I=0)&quot;)
+
+p2 = scatter(
+    ens_gm.spectral_abscissas, ens_gm.reactivities;
+    xlabel = &quot;Spectral abscissa max Re(λ)&quot;, ylabel = &quot;Initial reactivity ν_0&quot;,
+    title = &quot;Generalized-Model Ensemble (n = 200)&quot;,
+    alpha = 0.6, markersize = 3, color = :teal, label = &quot;Sampled Jacobian&quot;,
+    legend = :topleft, legendfontsize = 6, right_margin = 6Plots.mm
+)
+vline!(p2, [0.0]; linestyle = :dash, color = :black, label = &quot;Stability boundary&quot;)
+hline!(p2, [0.0]; linestyle = :dot, color = :gray, label = &quot;Reactivity boundary&quot;)
+
+png_figure(plot(p1, p2; layout = (1, 2), size = (860, 360)))</code></pre><p><img src="../03_cld_signed_ranked_and_multilevel_ensembles_files/figure-commonmark/cell-4-output-1.png" alt/></p><h2 id="Discrete-FCM-vs-Continuous-Relaxation-Stability"><a class="docs-heading-anchor" href="#Discrete-FCM-vs-Continuous-Relaxation-Stability">Discrete FCM vs Continuous Relaxation Stability</a><a id="Discrete-FCM-vs-Continuous-Relaxation-Stability-1"></a><a class="docs-heading-anchor-permalink" href="#Discrete-FCM-vs-Continuous-Relaxation-Stability" title="Permalink"></a></h2><p>Even when a discrete-time Fuzzy Cognitive Map <span>$x^{k+1} = T(x^k)$</span> and its continuous relaxation ODE <span>$\tau \dot x = T(x) - x$</span> share the exact same equilibrium <span>$x^*$</span>, their local stability criteria diverge because each eigenvalue <span>$\mu$</span> of <span>$DT(x^*)$</span> shifts to <span>$\lambda = (\mu - 1)/\tau$</span> in the ODE. When <span>$\mu &lt; -1$</span>, the discrete map oscillates or diverges while the continuous ODE remains asymptotically stable.</p><pre><code class="language-julia hljs">srn_fcm = SignedRankedNetwork([:Consumer], reshape([-1], 1, 1); semantics = :edge_sign)
+ss_fcm = signed_sigmoid_ode(
+    srn_fcm; W = reshape([-6.0], 1, 1), b = [3.0], tau = [2.0], steepness = [1.0]
+)
+fcm = fcm_stability_comparison(ss_fcm, [0.5])
+
+# Simulate discrete FCM iterations vs continuous ODE from x0 = 0.55
+n_iter = 20
+x_disc = Vector{Float64}(undef, n_iter + 1)
+x_disc[1] = 0.55
+for k in 1:n_iter
+    x_disc[k + 1] = evaluate_target(ss_fcm, [x_disc[k]])[1]
+end
+traj_cont = simulate_realization(ss_fcm, [0.55], (0.0, 20.0); dt = 0.05)
+
+# Thomas (1991) 3-level ecological network (Eq. 58): Canopy &amp; Herbivore with non-uniform reps
+tbl_canopy = [2, 1, 0]     # high herbivory suppresses canopy
+tbl_herb = [0, 1, 2]       # canopy supports herbivores
+mn = MultilevelNetwork(
+    [:Canopy, :Herbivore], [2, 2], [[:Herbivore], [:Canopy]], [tbl_canopy, tbl_herb];
+    representatives = [[0.0, 0.35, 1.0], [0.0, 0.25, 1.0]],
+    name = &quot;Multilevel Canopy-Herbivore&quot;
+)
+mr_lin = multilevel_interpolation(mn; tau = [2.0, 1.0], mode = :multilinear)
+mr_sw = multilevel_interpolation(mn; tau = [2.0, 1.0], mode = :switching)
+tr_lin = simulate_realization(mr_lin, [0.9, 0.05], (0.0, 18.0); dt = 0.05)
+tr_sw = simulate_realization(mr_sw, [0.9, 0.05], (0.0, 18.0); dt = 0.05, method = :rk4)
+
+p3 = plot(
+    0:n_iter, x_disc;
+    marker = :circle, markersize = 3, label = &quot;Discrete FCM x^{k+1}=T(x^k) (μ=-1.5)&quot;,
+    xlabel = &quot;Step / Time&quot;, ylabel = &quot;State&quot;, ylims = (0.0, 1.22),
+    title = &quot;Discrete FCM Instability vs Continuous Stability&quot;,
+    legend = :topright, legendfontsize = 6
+)
+plot!(p3, traj_cont.t, traj_cont[:Consumer]; label = &quot;Continuous ODE (λ=-1.25)&quot;, linewidth = 2)
+
+p4 = plot(
+    tr_lin.t, tr_lin[:Canopy];
+    label = &quot;Canopy (multilinear Eq. 58)&quot;, xlabel = &quot;Time&quot;, ylabel = &quot;Ecological level&quot;,
+    title = &quot;Multilevel Piecewise-Multilinear vs Switching&quot;,
+    legend = :topright, legendfontsize = 6
+)
+plot!(p4, tr_lin.t, tr_lin[:Herbivore]; label = &quot;Herbivore (multilinear)&quot;)
+plot!(p4, tr_sw.t, tr_sw[:Canopy]; label = &quot;Canopy (switching)&quot;, linestyle = :dash)
+plot!(p4, tr_sw.t, tr_sw[:Herbivore]; label = &quot;Herbivore (switching)&quot;, linestyle = :dot)
+
+png_figure(plot(p3, p4; layout = (1, 2), size = (860, 360)))</code></pre><p><img src="../03_cld_signed_ranked_and_multilevel_ensembles_files/figure-commonmark/cell-5-output-1.png" alt/></p><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>Gross, Thilo, and Ulrike Feudel. 2006. “Generalized Models as a Universal Approach to the Analysis of Nonlinear Dynamical Systems.” <em>Physical Review E</em> 73 (1): 016205. <a href="https://doi.org/10.1103/PhysRevE.73.016205">https://doi.org/10.1103/PhysRevE.73.016205</a>.</li></ul><ul><li>Hemming, Victoria, Mark A. Burgman, Anca M. Hanea, Marissa F. McBride, and Bonnie C. Wintle. 2018. “A Practical Guide to Structured Expert Elicitation Using the IDEA Protocol.” <em>Methods in Ecology and Evolution</em> 9 (1): 169–80. <a href="https://doi.org/10.1111/2041-210X.12857">https://doi.org/10.1111/2041-210X.12857</a>.</li></ul><ul><li>Knight, Christopher J. K., David J. B. Lloyd, and Alexandra S. Penn. 2014. “Linear and Sigmoidal Fuzzy Cognitive Maps: An Analysis of Fixed Points.” <em>Applied Soft Computing</em> 15: 193–202. <a href="https://doi.org/10.1016/j.asoc.2013.10.030">https://doi.org/10.1016/j.asoc.2013.10.030</a>.</li></ul><ul><li>Levins, Richard. 1974. “Discussion Paper: The Qualitative Analysis of Partially Specified Systems.” <em>Annals of the New York Academy of Sciences</em> 231 (1): 123–38. <a href="https://doi.org/10.1111/j.1749-6632.1974.tb20562.x">https://doi.org/10.1111/j.1749-6632.1974.tb20562.x</a>.</li></ul><ul><li>Özesmi, Uygar, and Stacy L. Özesmi. 2004. “Ecological Models Based on People’s Knowledge: A Multi-Step Fuzzy Cognitive Mapping Approach.” <em>Ecological Modelling</em> 176 (1–2): 43–64. <a href="https://doi.org/10.1016/j.ecolmodel.2003.10.027">https://doi.org/10.1016/j.ecolmodel.2003.10.027</a>.</li></ul><ul><li>Thomas, René. 1991. “Regulatory Networks Seen as Asynchronous Automata: A Logical Description.” <em>Journal of Theoretical Biology</em> 153 (1): 1–23. <a href="https://doi.org/10.1016/S0022-5193(05)80350-9">https://doi.org/10.1016/S0022-5193(05)80350-9</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../02_dryland_restoration_and_pollinator_cascades/">« Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience</a><a class="docs-footer-nextpage" href="../../api/">API Reference »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Monday 7 December 2026 14:19">Monday 7 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
