@@ -5,22 +5,24 @@ engine: julia
 bibliography: ../references.bib
 ---
 
-## Motivation: What Boolean Rules Leave Unspecified
+## Plain-Language Overview: From Qualitative Rules to Continuous Ecosystem Models
 
-A Boolean network $B : \{0, 1\}^N \to \{0, 1\}^N$ specifies discrete regulatory logic, not unique biochemical or ecological kinetics [@GlassKauffman1973; @Thomas1991AsynchronousAutomata; @Wittmann2009TransformingBoolean]. Turning a logical rule into a continuous-time ordinary differential equation requires deciding how to extend the function between binary vertices, what response steepness and thresholds to assume, and what relaxation timescales apply.
+Ecologists often know *which* species or environmental drivers help or suppress one another long before they have the field measurements needed to write exact differential equations. A **Boolean network** captures that qualitative knowledge as simple on/off logical rules: each ecosystem component (such as vegetation cover, soil water, or a focal guild) is either "present/functional" ($1$) or "absent/degraded" ($0$), and its update rule states what combination of neighbours keeps it on.
 
-`LogicalEcologicalNetworks.jl` provides the complete family of Boolean-to-ODE converters alongside formal correspondence checks so that modellers can audit—rather than assume—what is preserved:
+To study response speeds, partial recovery, or graded disturbances, modellers convert those discrete on/off rules into continuous-time **ordinary differential equations (ODEs)**—a step called a **continuous realization** (or **Boolean-to-ODE converter**). Crucially, a Boolean rule $B : \{0, 1\}^N \to \{0, 1\}^N$ specifies discrete regulatory logic, *not* unique biochemical or ecological kinetics [@GlassKauffman1973; @Thomas1991AsynchronousAutomata; @Wittmann2009TransformingBoolean]. Turning a logical rule into an ODE requires choosing how to interpolate between $0$ and $1$, how sharply responses switch across thresholds, and how quickly each variable relaxes.
 
-1. **Canonical truth-table interpolation**: `boole_cube` (Eq. 15), ordinary `hill_cube(..., normalized = false)` (Eq. 17), endpoint-normalized `hill_cube(..., normalized = true)` (Eq. 18), and direct BoolODE promoter occupancy `boolode_target` (Eqs. 27–28; @Wittmann2009TransformingBoolean; @Pratapa2020BoolODE).
-2. **Piecewise-affine threshold switching**: `glass_switching` (Eqs. 6–11) with exact analytical crossing times and Gouzé–Sari (2002) Filippov singular-interface diagnostics [@GlassKauffman1973; @GouzeSari2002].
-3. **Syntax-level clause and recursive conversions**: `netflux_hill` (Eqs. 22–26; @Kraeutler2010NormalizedHill), `recursive_logistic` (Eqs. 32–34; @Belgacem2026ProductLogistic), topology-driven `mendoza_squad` (Eq. 13; @MendozaXenarios2006Standardized), and rule-aware `fuzzy_minmax` (Eq. 14; @SanchezCorralesEtAl2010Flower).
-4. **Update-semantics hierarchy and qualitative parameter regimes**: unitary asynchronous, fixed-threshold-consistent (`threshold_consistent_reachable`; @Dague2026ThresholdConstraints), Most-Permissive (`mp_reachable`; @Pauleve2020Reconciling), and DSGRN-style Morse graphs (`morse_graph`; @CumminsEtAl2018).
+`LogicalEcologicalNetworks.jl` implements the standard families of Boolean-to-ODE converters alongside formal correspondence diagnostics so that ecologists can test—rather than assume—which qualitative conclusions survive the move to continuous time:
 
-Companion tutorials cover [Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience](../02_dryland_restoration_and_pollinator_cascades/02_dryland_restoration_and_pollinator_cascades.md) and [Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks](../03_cld_signed_ranked_and_multilevel_ensembles/03_cld_signed_ranked_and_multilevel_ensembles.md).
+1. **Canonical truth-table interpolation**: `boole_cube` (multilinear interpolation of the Boolean truth table on $[0, 1]^N$), ordinary `hill_cube(..., normalized = false)` (composing the multilinear polynomial with Hill activation curves $f(x) = x^n / (x^n + k^n)$), endpoint-normalized `hill_cube(..., normalized = true)` (rescaling each Hill curve to span $[0, 1]$ exactly at the corners), and direct BoolODE promoter occupancy `boolode_target` [@Wittmann2009TransformingBoolean; @Pratapa2020BoolODE].
+2. **Piecewise-affine threshold switching**: `glass_switching`, where each variable relaxes exponentially toward its discrete target on either side of a threshold, with exact analytical crossing times and Gouzé–Sari (2002) **Filippov** diagnostics for trajectories that slide along a switching threshold [@GlassKauffman1973; @GouzeSari2002].
+3. **Syntax-level clause and recursive conversions**: `netflux_hill` [@Kraeutler2010NormalizedHill], `recursive_logistic` [@Belgacem2026ProductLogistic], topology-driven `mendoza_squad` [@MendozaXenarios2006Standardized], and rule-aware `fuzzy_minmax` [@SanchezCorralesEtAl2010Flower], which build continuous expressions directly from the written syntax of the logical formula rather than from its truth table.
+4. **Update-semantics hierarchy and qualitative parameter regimes**: comparing what states are reachable when components switch one at a time (**unitary asynchronous** updates), when switching must obey fixed kinetic thresholds (`threshold_consistent_reachable`; @Dague2026ThresholdConstraints), or when components can pass through intermediate levels (**Most-Permissive** semantics, `mp_reachable`; @Pauleve2020Reconciling), together with **Morse graphs** (`morse_graph`; @CumminsEtAl2018) that summarize all long-term attractors and transitions between them.
+
+Companion tutorials apply these tools to [Dryland Restoration Dynamics, Pollinator Extinction Cascades, and Ecological Resilience](../02_dryland_restoration_and_pollinator_cascades/02_dryland_restoration_and_pollinator_cascades.md) and to [Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks](../03_cld_signed_ranked_and_multilevel_ensembles/03_cld_signed_ranked_and_multilevel_ensembles.md).
 
 ## Running Rule Comparison and the BoolODE Algebraic Identity
 
-Consider the canonical running rule $B_Z = (A \land \neg B) \lor C$ (`running_rule_network()`), in which $A$ activates $Z$ only when $B$ is absent while $C$ provides an independent activating route that $B$ does **not** veto. We compare all six continuous targets along a graded activation slice and confirm the exact algebraic identity between BoolODE promoter occupancy and the unnormalized HillCube (Eq. 28).
+Consider the simple ecological logic rule $B_Z = (A \land \neg B) \lor C$ (`running_rule_network()`), in which resource $A$ activates focal component $Z$ only when competitor or inhibitor $B$ is absent, while an alternative pathway $C$ activates $Z$ regardless of $B$ (so $B$ does **not** veto $C$). We compare all seven continuous target functions along a graded slice of $A$ and verify the exact algebraic identity stating that BoolODE promoter occupancy equals the unnormalized HillCube everywhere on $[0, 1]^N$ when the same Hill exponent $n$ and half-saturation constant $k$ are used.
 
 ```{julia}
 include("../_common.jl")
@@ -40,7 +42,7 @@ r_rl = recursive_logistic(bn_run; lambda = 10.0, theta = 0.5, input_theta = 0.5)
 r_ms = mendoza_squad(bn_run; h = 10.0, gamma = [1.0])
 r_fz = fuzzy_minmax(bn_run; h = 10.0, gamma = [1.0])
 
-# Verify BoolODE == unnormalized HillCube to machine precision (Eq. 28)
+# Verify BoolODE == unnormalized HillCube to machine precision
 max_boolode_diff = maximum(
     abs(
         evaluate_target(r_uhc, [0.5]; inputs = (; A = a, B = 0.3, C = 0.4))[1] -
@@ -56,33 +58,33 @@ max_boolode_diff = maximum(
 corner = (; A = 0.0, B = 1.0, C = 1.0)
 mid = (; A = 0.5, B = 0.5, C = 0.5)
 convs = [
-    ("BooleCube (Eq. 15)", r_bc),
-    ("Ordinary HillCube (Eq. 17)", r_uhc),
-    ("Normalized HillCube (Eq. 18)", r_nhc),
-    ("Netflux Hill (Eqs. 22-26)", r_nf),
-    ("Recursive Logistic (Eq. 32)", r_rl),
-    ("Mendoza-Xenarios (Eq. 13)", r_ms),
-    ("Fuzzy Min/Max (Eq. 14)", r_fz),
+    ("BooleCube (multilinear)", r_bc),
+    ("Ordinary HillCube", r_uhc),
+    ("Normalized HillCube", r_nhc),
+    ("Netflux Hill", r_nf),
+    ("Recursive Logistic", r_rl),
+    ("Mendoza-Xenarios (SQUAD)", r_ms),
+    ("Fuzzy Min/Max", r_fz),
 ]
 
 md_table(
-    ["Realization", "Target at (0,1,1)", "Target at (0.5,0.5,0.5)", "BoolODE Eq. 28 max diff"],
+    ["Realization", "Target at (0,1,1)", "Target at (0.5,0.5,0.5)", "BoolODE max diff"],
     [
         [
             nm,
             evaluate_target(r, [0.5]; inputs = corner)[1],
             evaluate_target(r, [0.5]; inputs = mid)[1],
-            nm == "Ordinary HillCube (Eq. 17)" ? "$(round(max_boolode_diff; sigdigits = 2))" : "—",
+            nm == "Ordinary HillCube" ? "$(round(max_boolode_diff; sigdigits = 2))" : "—",
         ] for (nm, r) in convs
     ]
 )
 ```
 
-At binary corner $(A, B, C) = (0, 1, 1)$, the true rule evaluates to $1$, yet `MendozaSQUADRealization` returns $0$ because its topology-driven OR/veto convention (Eq. 12) silently rewrites $(A \land \neg B) \lor C$ as $(A \lor C) \land \neg B$. By contrast, `FuzzyMinMaxRealization` and all full-rule converters respect the supplied rule.
+At binary corner $(A, B, C) = (0, 1, 1)$, the true rule evaluates to $1$, yet `MendozaSQUADRealization` returns $0$ because its topology-driven activator-versus-inhibitor convention lumps all activators with `OR` and applies every inhibitor as a global veto—silently rewriting $(A \land \neg B) \lor C$ as $(A \lor C) \land \neg B$. By contrast, `FuzzyMinMaxRealization` and all full-rule converters respect the supplied rule.
 
-## Syntax Sensitivity Audit (Eq. 33)
+## Syntax Sensitivity Audit
 
-Function-level converters depend solely on the canonical truth table, whereas AST-level converters (`NetfluxHillRealization` and `RecursiveLogisticRealization`) can diverge on Boolean-equivalent rewrites such as $A \land (B \lor C)$ versus $(A \land B) \lor (A \land C)$ [@Belgacem2026ProductLogistic].
+A **truth-table converter** (such as `BooleCube` or `HillCube`) depends only on the rule's input–output table, so algebraically equivalent ways of writing the same logic produce identical ODEs. By contrast, a **syntax-level (AST) converter** (`NetfluxHillRealization` or `RecursiveLogisticRealization`) translates each `AND`/`OR` operator step by step and can therefore give different continuous dynamics on Boolean-equivalent rewrites such as the factored form $A \land (B \lor C)$ versus the expanded form $(A \land B) \lor (A \land C)$ [@Belgacem2026ProductLogistic].
 
 ```{julia}
 A, B, C = bvar(:A), bvar(:B), bvar(:C)
@@ -134,7 +136,7 @@ diff_nf = [
 p2 = plot(
     grid, diff_rl;
     label = "Recursive Logistic (λ=8)", xlabel = "Diagonal input A = B = C",
-    ylabel = "|F_factored - F_expanded|", title = "Eq. 33 Syntax Divergence",
+    ylabel = "|F_factored - F_expanded|", title = "Syntax Divergence on Equivalent Rules",
     ylims = (-0.005, 0.125), legend = :topleft, legendfontsize = 6
 )
 plot!(p2, grid, diff_nf; label = "Netflux Hill (n=1.4)")
@@ -145,7 +147,9 @@ png_figure(plot(p1, p2; layout = (1, 2), size = (860, 360)))
 
 ## Regional Fixed-Point Bijection, Trap Spaces, and the `NOT` Counterexample
 
-Exact vertex correspondence (Eq. 19) does not guarantee stability or exclude interior equilibria, while Veliz-Cuba et al.'s (2012) Theorem 3.4 requires the plateau derivative norm $\|DF(y)\|_F$ to fall below $\min_i d_i / (\sqrt{N}\|D\|_F)$ (Eq. 38) on compact plateau cells $K_q$ [@VelizCuba2012SteadyStates; @Schwieger2018TrapSpaces]. Even when that regional bijection holds, the 1-node `NOT` counterexample (`not_oscillator_network()`, Eq. 39) collapses its Boolean two-cycle into a globally attracting interior steady state at the excluded threshold $x^* = 0.5$ (or a Filippov sliding equilibrium in the switching limit).
+Even when a continuous target matches the Boolean rule exactly at every binary corner ($F(b) = B(b)$ for all $b \in \{0, 1\}^N$), corner agreement alone does not guarantee that those **fixed points** (steady states) are stable or that no spurious interior equilibria appear. **Veliz-Cuba et al.'s (2012) Theorem 3.4** gives a sufficient contraction check: if the Jacobian Frobenius norm $\|DF(y)\|_F$ stays below $\min_i d_i / (\sqrt{N}\|D\|_F)$ (where $D = \operatorname{diag}(d_i)$ holds the decay rates) on compact corner **plateau cells** $K_q$ (which act as continuous **trap spaces**, regions the trajectory cannot leave), then the continuous equilibria near corners stand in exact one-to-one correspondence with the Boolean fixed points [@VelizCuba2012SteadyStates; @Schwieger2018TrapSpaces].
+
+Still, steady states outside the corners can behave very differently from discrete cycles. In the classic 1-node negative-feedback `NOT` counterexample (`not_oscillator_network()`, rule $X^+ = \neg X$), the discrete Boolean model oscillates forever between $0$ and $1$, whereas its smooth continuous realization collapses onto a single globally attracting interior steady state at the threshold $x^* = 0.5$ (and its threshold-switching limit settles into a Filippov sliding equilibrium on the threshold itself).
 
 ```{julia}
 bn_dry = dryland_vsw_network()
@@ -171,14 +175,14 @@ p3 = plot(
     ns, [r.max_df_frobenius for r in vc_results];
     marker = :circle, label = "sup ‖DF‖_F on K_q",
     xlabel = "Hill exponent n (margin = 0.15)", ylabel = "Frobenius norm",
-    title = "Veliz-Cuba Eq. 38 Contraction Bound", legend = :topright, legendfontsize = 6
+    title = "Veliz-Cuba Contraction Bound", legend = :topright, legendfontsize = 6
 )
-hline!(p3, [vc_results[1].frobenius_bound]; linestyle = :dash, color = :red, label = "Eq. 38 bound (1/3)")
+hline!(p3, [vc_results[1].frobenius_bound]; linestyle = :dash, color = :red, label = "Contraction bound (1/3)")
 
 p4 = plot(
     traj_rl_not.t, traj_rl_not[:X];
     label = "Recursive Logistic (λ=8)", xlabel = "Time", ylabel = "State X(t)",
-    title = "1-Node NOT Counterexample (Eq. 39)", legend = :bottomright, legendfontsize = 6
+    title = "1-Node NOT Counterexample", legend = :bottomright, legendfontsize = 6
 )
 plot!(p4, traj_gl_not.t, traj_gl_not[:X]; label = "Glass Switching + Filippov", linestyle = :dash)
 hline!(p4, [0.5]; label = "Excluded threshold x* = 0.5", linestyle = :dot, color = :black)
@@ -188,7 +192,13 @@ png_figure(plot(p3, p4; layout = (1, 2), size = (860, 360)))
 
 ## Asynchronous vs Fixed-Threshold vs Most-Permissive Reachability
 
-On the three-node threshold-separation network (`dague_threshold_network()`; @Dague2026ThresholdConstraints; @Pauleve2020Reconciling), unitary asynchronous updating, fixed-threshold-consistent multivalued semantics (Eq. 44), and Most-Permissive semantics (Eq. 43) separate strictly from `(0, 0, 0)`:
+In a discrete Boolean model, which states can be reached from an initial condition depends on the **update semantics**—the rule governing how components change state:
+
+- **Unitary asynchronous updating** allows only one component to flip at a time, ruling out simultaneous or partially graded transitions.
+- **Fixed-threshold-consistent updating** [@Dague2026ThresholdConstraints] allows trajectories compatible with some continuous threshold system whose switching thresholds are fixed across edges.
+- **Most-Permissive (MP) semantics** [@Pauleve2020Reconciling] lets components pass through intermediate "increasing" or "decreasing" states before finishing a transition, capturing all behaviours reachable by any continuous monotonic realization.
+
+On the three-node threshold-separation network (`dague_threshold_network()`), these three semantics separate strictly when starting from `(0, 0, 0)`:
 
 ```{julia}
 bn_dag = dague_threshold_network()
@@ -212,13 +222,19 @@ mg_dry = morse_graph(bn_dry; inputs = inp_rain)
 md_table(
     ["Semantics", "Reachable Boolean States from (0,0,0)", "Inclusion"],
     [
-        ["Unitary Asynchronous (Thomas Eq. 5)", async_cnt, "Base"],
-        ["Fixed-Threshold Consistent (Dague Eq. 44)", length(thresh_dag.reachable), "Strictly contains async"],
-        ["Most-Permissive (Paulevé Eq. 43)", length(mp_dag), "Strictly contains fixed-threshold"],
+        ["Unitary Asynchronous (Thomas)", async_cnt, "Base"],
+        ["Fixed-Threshold Consistent (Dague)", length(thresh_dag.reachable), "Strictly contains async"],
+        ["Most-Permissive (Paulevé)", length(mp_dag), "Strictly contains fixed-threshold"],
     ]
 )
 ```
 
 The DSGRN Morse graph of the dryland network under rainfall (`R = true`) likewise identifies both regular fixed-point components (`length(mg_dry.nodes) == 2`, both annotated `:FP`), whereas the `NOT` oscillator produces a single singular attracting-wall component `:XC`.
+
+## Summary
+
+- **Converter choice is a modelling decision, not a neutral default**: topology-only converters such as `mendoza_squad` can invert non-veto logic at binary corners, and syntax-level converters (`netflux_hill`, `recursive_logistic`) depend on how an identical Boolean formula is written.
+- **Check steady states and update semantics explicitly**: use `veliz_cuba_check` to verify when steep Hill realizations preserve Boolean fixed points, and compare asynchronous, fixed-threshold, and Most-Permissive reachability before concluding that a transition is impossible.
+- **Next step**: see [Vignette 2](../02_dryland_restoration_and_pollinator_cascades/02_dryland_restoration_and_pollinator_cascades.md) for a step-by-step ecological walkthrough on dryland restoration and pollinator extinction cascades.
 
 ## References

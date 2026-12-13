@@ -1,54 +1,78 @@
 # Causal Loop Diagrams, Signed and Ranked Ensembles, and Multilevel Ecological Networks
 Simon Frost
 
-- [From Signed Graphs and Ordinal Ranks to Ensembles of
-  ODEs](#from-signed-graphs-and-ordinal-ranks-to-ensembles-of-odes)
+- [Plain-Language Overview: From Conceptual Diagrams and Expert Rankings
+  to ODE
+  Ensembles](#plain-language-overview-from-conceptual-diagrams-and-expert-rankings-to-ode-ensembles)
 - [Forgetful Projection and Inverse Boolean
   Enumeration](#forgetful-projection-and-inverse-boolean-enumeration)
 - [Expert Elicitation, Ranked Ensembles, and Absorbing Extinction
   Boundaries](#expert-elicitation-ranked-ensembles-and-absorbing-extinction-boundaries)
 - [Discrete FCM vs Continuous Relaxation
   Stability](#discrete-fcm-vs-continuous-relaxation-stability)
+- [Summary](#summary)
 - [References](#references)
 
-## From Signed Graphs and Ordinal Ranks to Ensembles of ODEs
+## Plain-Language Overview: From Conceptual Diagrams and Expert Rankings to ODE Ensembles
 
-A signed interaction graph specifies direct influence directions
-$s_{ij} = \operatorname{sgn}(\partial f_i / \partial x_j)$, not a unique
-gate or kinetic rate law (Levins 1974; Özesmi and Özesmi 2004). Ordinal
-edge-strength rankings such as $-3, \ldots, +3$ likewise impose strict
-partial-order inequalities $0 < a_e < a_f$ whenever $0 < |r_e| < |r_f|$
-(Eq. 57) rather than cardinal multipliers, and unknown links must remain
-explicitly indeterminate rather than silently zeroed.
+In many conservation and ecosystem-management workshops, stakeholders do
+not start with Boolean truth tables or calibrated ODEs—they draw a
+**causal loop diagram (CLD)** (a **signed interaction graph**) showing
+which drivers push which ecosystem components up ($+$), down ($-$), or
+in an uncertain direction ($?$). Sometimes experts also score links on
+an **ordinal strength scale** (such as $-3$ for strong negative to $+3$
+for strong positive).
 
-This tutorial demonstrates the complete pipeline bridging
+Crucially, a signed graph specifies only the *direction* of direct
+influences, $s_{ij} = \operatorname{sgn}(\partial f_i / \partial x_j)$,
+not a unique logical gate or kinetic rate law (Levins 1974; Özesmi and
+Özesmi 2004). Likewise, ordinal link rankings impose **order
+inequalities**—meaning a rank-3 link has larger magnitude than a rank-2
+link, $0 < a_e < a_f$ whenever $0 < |r_e| < |r_f|$—rather than exact
+numerical ratios (a rank-3 link is *not* necessarily three times
+stronger than a rank-1 link), and uncertain links whose elicited
+interval straddles zero should remain explicitly indeterminate rather
+than being silently set to zero.
+
+This tutorial demonstrates the complete workflow bridging
 `LogicalEcologicalNetworks.jl`, `CausalLoopDiagrams.jl`, and
 `ExpertElicitation.jl`:
 
-1.  Forgetful projection from Boolean networks into
-    `CausalLoopDiagrams`’s six-element `Polarity` rig
-    (`to_causal_loop_diagram`) and inverse enumeration of compatible
-    Boolean networks (`compatible_boolean_networks`).
-2.  Structured expert elicitation (`ExpertElicitation.IDEAEstimate`)
-    mapped into a `SignedRankedNetwork`
-    (`ranked_network_from_elicitation`) and `RankedCausalLoopDiagram`,
-    then sampled uniformly over the order polytope into
-    additive-sigmoid, generalized Lotka–Volterra (Eq. 59), and
-    Gross–Feudel generalized-model ensembles (Gross and Feudel 2006).
-3.  Exact local stability divergence between discrete-time Fuzzy
-    Cognitive Maps $x^{k+1} = T(x^k)$ and continuous relaxation ODEs
-    $\tau \dot x = T(x) - x$ (Knight et al. 2014).
-4.  Thomas (1991) multilevel ecological networks interpolated via
-    piecewise-multilinear tensor products (Eq. 58) versus switching
-    domains (Thomas 1991).
+1.  **Diagram projection and inverse enumeration**: projecting a Boolean
+    network onto `CausalLoopDiagrams`’s signed `Polarity` graph
+    (`to_causal_loop_diagram`) and enumerating all Boolean networks
+    consistent with a diagram (`compatible_boolean_networks`).
+2.  **Expert elicitation to ranked ODE ensembles**: mapping structured
+    expert intervals (`ExpertElicitation.IDEAEstimate`) into a
+    `SignedRankedNetwork` (`ranked_network_from_elicitation`) and
+    `RankedCausalLoopDiagram`, then sampling numerical weight matrices
+    uniformly over the **order polytope** (the set of all weights
+    obeying the rank inequalities) to build ensembles of
+    additive-sigmoid ODEs, generalized Lotka–Volterra (gLV) ODEs
+    ($\dot x_i = x_i(r_i + \sum_j A_{ij} x_j) + I_i$), and Gross–Feudel
+    generalized models (Gross and Feudel 2006).
+3.  **Discrete Fuzzy Cognitive Maps vs continuous relaxation ODEs**:
+    showing why iterating a discrete Fuzzy Cognitive Map
+    $x^{k+1} = T(x^k)$ can oscillate or diverge at the exact same
+    equilibrium where its continuous-time counterpart
+    $\tau \dot x = T(x) - x$ is stable (Knight et al. 2014).
+4.  **Multilevel ecological networks**: extending binary models to
+    **Thomas (1991) multilevel networks** where components take three or
+    more ordered levels (such as low, medium, and high canopy cover),
+    interpolated either by piecewise-multilinear tensor products or by
+    sharp threshold switching (Thomas 1991).
 
 ## Forgetful Projection and Inverse Boolean Enumeration
 
-Projecting a Boolean network onto a `CausalLoopDiagram` forgets gate
-structure: two positive activators map identically whether combined by
-`AND` or `OR`, while non-unate gates such as `XOR` map to
-`INDETERMINATE`. Conversely, `compatible_boolean_networks` recovers the
-family of Boolean rules compatible with a diagram’s polarities.
+Projecting a Boolean network onto a signed `CausalLoopDiagram` forgets
+how multiple inputs combine: two positive activators map to the exact
+same diagram whether they act via `AND` or `OR`. A rule is **unate** in
+an input if increasing that input never decreases the output (always
+helpful) or never increases it (always harmful); **non-unate** gates
+such as `XOR` (whose effect flips sign depending on the other input)
+project to `INDETERMINATE`. Conversely, `compatible_boolean_networks`
+enumerates all Boolean rules compatible with a given diagram’s link
+signs.
 
 ``` julia
 include("../_common.jl")
@@ -105,6 +129,13 @@ grazing-to-vegetation, moderate positive vegetation-to-soil, and an
 uncertain fire-to-soil interval straddling zero.
 `ranked_network_from_elicitation` keeps the zero-straddling link
 explicitly `indeterminate`.
+
+Comparing ODE families also highlights a vital ecological boundary
+property: in a generalized Lotka–Volterra model without immigration
+($I_i = 0$), zero abundance is an **absorbing extinction boundary** (a
+locally extinct population stays at $0$ forever), whereas in an
+additive-sigmoid relaxation model, positive drivers can regenerate
+vegetation from $0$ automatically.
 
 ``` julia
 edges = [:Water => :Veg, :Soil => :Veg, :Grazing => :Veg, :Veg => :Soil, :Fire => :Soil]
@@ -210,7 +241,7 @@ for k in 1:n_iter
 end
 traj_cont = simulate_realization(ss_fcm, [0.55], (0.0, 20.0); dt = 0.05)
 
-# Thomas (1991) 3-level ecological network (Eq. 58): Canopy & Herbivore with non-uniform reps
+# Thomas (1991) 3-level ecological network: Canopy & Herbivore with non-uniform reps
 tbl_canopy = [2, 1, 0]     # high herbivory suppresses canopy
 tbl_herb = [0, 1, 2]       # canopy supports herbivores
 mn = MultilevelNetwork(
@@ -234,7 +265,7 @@ plot!(p3, traj_cont.t, traj_cont[:Consumer]; label = "Continuous ODE (λ=-1.25)"
 
 p4 = plot(
     tr_lin.t, tr_lin[:Canopy];
-    label = "Canopy (multilinear Eq. 58)", xlabel = "Time", ylabel = "Ecological level",
+    label = "Canopy (multilinear)", xlabel = "Time", ylabel = "Ecological level",
     title = "Multilevel Piecewise-Multilinear vs Switching",
     legend = :topright, legendfontsize = 6
 )
@@ -246,6 +277,23 @@ png_figure(plot(p3, p4; layout = (1, 2), size = (860, 360)))
 ```
 
 ![](03_cld_signed_ranked_and_multilevel_ensembles_files/figure-commonmark/cell-5-output-1.png)
+
+## Summary
+
+- **Respect what qualitative diagrams leave open**: a signed causal loop
+  diagram corresponds to multiple Boolean rules, and ordinal expert link
+  scores constrain weight *orderings* rather than fixed
+  multipliers—sampling over the order polytope keeps that uncertainty
+  explicit.
+- **Match the ODE family to ecological boundary mechanics**: choose
+  generalized Lotka–Volterra ensembles when local extinction without
+  immigration should remain absorbing, and check whether discrete Fuzzy
+  Cognitive Map oscillations are artefacts of discrete-time stepping
+  rather than continuous instability.
+- **Use multilevel networks when binary thresholds are too coarse**:
+  Thomas multilevel models interpolate naturally to continuous ODEs
+  whenever ecological compartments require intermediate levels such as
+  low, medium, and high cover.
 
 ## References
 
